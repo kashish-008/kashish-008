@@ -1,0 +1,40 @@
+name: Update profile streak card
+
+on:
+  push:
+    paths:
+      - ".github/workflows/update-streak-card.yml"
+      - "scripts/update_streak_card.py"
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-streak-card
+  cancel-in-progress: false
+
+jobs:
+  update-streak-card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the contribution card
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: kashish-008
+        run: python3 scripts/update_streak_card.py
+      - name: Commit the refreshed card
+        run: |
+          if git diff --quiet -- profile/github-streak.svg; then
+            echo "No contribution changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile/github-streak.svg
+          git commit -m "Update GitHub streak card" \
+            -m "Co-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>"
+          git push

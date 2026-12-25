@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="120" viewBox="0 0 600 120" role="img" aria-labelledby="title desc">
+<title id="title">GitHub contribution streak statistics</title>
+<desc id="desc">Total contributions, current consecutive-day streak, and longest consecutive-day streak.</desc>
+<style>
+.card { fill: #0d1117; stroke: #30363d; }
+.value { fill: #58a6ff; font: 700 25px Arial, sans-serif; text-anchor: middle; }
+.label { fill: #c9d1d9; font: 13px Arial, sans-serif; text-anchor: middle; }
+.divider { stroke: #30363d; }
+</style>
+<rect class="card" x="1" y="1" width="598" height="118" rx="12"/>
+<line class="divider" x1="200" y1="24" x2="200" y2="96"/>
+<line class="divider" x1="400" y1="24" x2="400" y2="96"/>
+<text x="100" y="54" class="value">Updating…</text>
+<text x="100" y="86" class="label">Total Contributions</text>
+<text x="290" y="54" class="value">Updating…</text>
+<text x="290" y="86" class="label">Current Streak</text>
+<text x="480" y="54" class="value">Updating…</text>
+<text x="480" y="86" class="label">Longest Streak</text>
+</svg>

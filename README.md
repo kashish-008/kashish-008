@@ -36,7 +36,7 @@
 
 <div align="center">
 
-![GitHub Streak](https://streak-stats.demolab.com/?user=kashish-008&theme=dark&hide_border=true)
+![GitHub contributions: total, current streak, and longest streak](./profile/github-streak.svg)
 
 ---
 
