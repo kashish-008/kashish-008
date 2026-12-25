@@ -10,10 +10,16 @@ import urllib.error
 import urllib.request
 
 GRAPHQL_URL = "https://api.github.com/graphql"
-QUERY = """
-query($login: String!, $from: DateTime!, $to: DateTime!) {
+PROFILE_QUERY = """
+query($login: String!) {
   user(login: $login) {
     createdAt
+  }
+}
+"""
+CONTRIBUTIONS_QUERY = """
+query($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         weeks {
@@ -29,17 +35,8 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
 """
 
 
-def graphql(token, login, start, end):
-    body = json.dumps(
-        {
-            "query": QUERY,
-            "variables": {
-                "login": login,
-                "from": start.isoformat().replace("+00:00", "Z"),
-                "to": end.isoformat().replace("+00:00", "Z"),
-            },
-        }
-    ).encode("utf-8")
+def graphql(token, query, variables):
+    body = json.dumps({"query": query, "variables": variables}).encode("utf-8")
     request = urllib.request.Request(
         GRAPHQL_URL,
         data=body,
@@ -64,31 +61,34 @@ def graphql(token, login, start, end):
 
 
 def get_contribution_days(token, login, today):
-    profile = graphql(
-        token,
-        login,
-        dt.datetime(2000, 1, 1, tzinfo=dt.timezone.utc),
-        dt.datetime.combine(today, dt.time.max, tzinfo=dt.timezone.utc),
-    )
+    profile = graphql(token, PROFILE_QUERY, {"login": login})
     if profile is None:
         raise RuntimeError(f"GitHub user {login!r} was not found")
 
     created = dt.datetime.fromisoformat(profile["createdAt"].replace("Z", "+00:00")).date()
     contributions = {}
-    for year in range(created.year, today.year + 1):
-        start_date = max(created, dt.date(year, 1, 1))
-        end_date = min(today, dt.date(year, 12, 31))
+    start_date = created
+    while start_date <= today:
+        end_date = min(start_date + dt.timedelta(days=364), today)
         calendar = graphql(
             token,
-            login,
-            dt.datetime.combine(start_date, dt.time.min, tzinfo=dt.timezone.utc),
-            dt.datetime.combine(end_date, dt.time.max, tzinfo=dt.timezone.utc),
+            CONTRIBUTIONS_QUERY,
+            {
+                "login": login,
+                "from": dt.datetime.combine(
+                    start_date, dt.time.min, tzinfo=dt.timezone.utc
+                ).isoformat().replace("+00:00", "Z"),
+                "to": dt.datetime.combine(
+                    end_date, dt.time.max, tzinfo=dt.timezone.utc
+                ).isoformat().replace("+00:00", "Z"),
+            },
         )["contributionsCollection"]["contributionCalendar"]
         for week in calendar["weeks"]:
             for day in week["contributionDays"]:
                 contribution_date = dt.date.fromisoformat(day["date"])
                 if start_date <= contribution_date <= end_date:
                     contributions[contribution_date] = day["contributionCount"]
+        start_date = end_date + dt.timedelta(days=1)
     return contributions
 
 
