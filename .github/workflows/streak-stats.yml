@@ -23,6 +23,7 @@ jobs:
         with:
           options: user=${{ github.repository_owner }}&theme=dark&hide_border=true&disable_animations=true&timezone=Asia/Kolkata
           path: profile/streak.svg
+    token: ${{ secrets.STREAK_STATS_TOKEN }}
 
       - name: Commit updated SVG
         run: |
